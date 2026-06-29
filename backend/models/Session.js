@@ -5,11 +5,11 @@ const sessionSchema = new mongoose.Schema({
   date: { type: Date, required: true },
   startTime: { type: Date, required: true },
   expiresAt: { type: Date, required: true },
-  qrToken: { type: String, unique: true },
+  qrToken: { type: String, unique: true, sparse: true },
   isActive: { type: Boolean, default: true },
   createdAt: { type: Date, default: Date.now }
 });
 
-sessionSchema.index({ expiresAt: 1 }, { expireAfterSeconds: 0 }); // auto-delete after expiry
+sessionSchema.index({ expiresAt: 1 }, { expireAfterSeconds: 2592000 });
 
 module.exports = mongoose.model('Session', sessionSchema);

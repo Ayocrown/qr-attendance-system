@@ -1,9 +1,8 @@
 const express = require('express');
 const router = express.Router();
-const authController = require('../controllers/authController');
 const { body } = require('express-validator');
+const authController = require('../controllers/authController');
 
-// Register
 router.post(
   '/register',
   [
@@ -15,7 +14,6 @@ router.post(
   authController.register
 );
 
-// Login
 router.post(
   '/login',
   [

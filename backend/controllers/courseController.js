@@ -2,9 +2,6 @@ const Course = require('../models/Course');
 const Enrollment = require('../models/Enrollment');
 const User = require('../models/User');
 
-/**
- * Get all courses (filtered by role)
- */
 exports.getCourses = async (req, res) => {
   try {
     let query = {};
@@ -18,9 +15,6 @@ exports.getCourses = async (req, res) => {
   }
 };
 
-/**
- * Get courses for current lecturer
- */
 exports.getMyCourses = async (req, res) => {
   try {
     if (req.user.role !== 'lecturer') {
@@ -33,9 +27,6 @@ exports.getMyCourses = async (req, res) => {
   }
 };
 
-/**
- * Get single course by ID
- */
 exports.getCourse = async (req, res) => {
   try {
     const course = await Course.findById(req.params.id).populate('lecturerId', 'name');
@@ -46,9 +37,6 @@ exports.getCourse = async (req, res) => {
   }
 };
 
-/**
- * Create a new course (lecturer only)
- */
 exports.createCourse = async (req, res) => {
   try {
     if (req.user.role !== 'lecturer') {
@@ -57,7 +45,6 @@ exports.createCourse = async (req, res) => {
 
     const { code, title, description, schedule, location, semester, academicYear } = req.body;
 
-    // Validate required fields
     if (!code || !title || !location || !location.lat || !location.lon) {
       return res.status(400).json({ error: 'Code, title, and location (lat/lon) are required' });
     }
@@ -85,9 +72,6 @@ exports.createCourse = async (req, res) => {
   }
 };
 
-/**
- * Update course (lecturer only)
- */
 exports.updateCourse = async (req, res) => {
   try {
     const course = await Course.findById(req.params.id);
@@ -109,12 +93,9 @@ exports.updateCourse = async (req, res) => {
   }
 };
 
-/**
- * Enroll students via CSV or array
- */
 exports.enrollStudents = async (req, res) => {
   try {
-    const { studentIds } = req.body; // Array of student IDs
+    const { studentIds } = req.body;
 
     const course = await Course.findById(req.params.id);
     if (!course) return res.status(404).json({ error: 'Course not found' });
@@ -123,21 +104,16 @@ exports.enrollStudents = async (req, res) => {
       return res.status(403).json({ error: 'Unauthorized' });
     }
 
-    const results = {
-      successful: [],
-      failed: []
-    };
+    const results = { successful: [], failed: [] };
 
     for (const studentId of studentIds) {
       try {
-        // Find student by studentId
         const student = await User.findOne({ studentId, role: 'student' });
         if (!student) {
           results.failed.push({ studentId, reason: 'Student not found' });
           continue;
         }
 
-        // Check if already enrolled
         const existing = await Enrollment.findOne({
           studentId: student._id,
           courseId: course._id,
@@ -170,15 +146,11 @@ exports.enrollStudents = async (req, res) => {
   }
 };
 
-/**
- * Get enrolled students for a course
- */
 exports.getEnrolledStudents = async (req, res) => {
   try {
     const course = await Course.findById(req.params.id);
     if (!course) return res.status(404).json({ error: 'Course not found' });
 
-    // Check permission
     if (course.lecturerId.toString() !== req.user._id.toString() && req.user.role !== 'admin') {
       return res.status(403).json({ error: 'Unauthorized' });
     }
